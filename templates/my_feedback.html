@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My Feedback - EventHub{% endblock %}
+{% block content %}
+<section class="hero small-hero">
+    <h2>My Ratings & Feedback</h2>
+    <p>Your submitted event reviews stored in MySQL table: event_feedback</p>
+</section>
+
+{% if feedback_rows %}
+    {% for row in feedback_rows %}
+        <section class="info-panel">
+            <h4>{{ row['event_title'] }}</h4>
+            <p><strong>Rating:</strong> {{ row['rating'] }}/5</p>
+            <p><strong>Feedback:</strong> {{ row['feedback'] }}</p>
+            <p><strong>Date:</strong> {{ row['created_at'] }}</p>
+        </section>
+    {% endfor %}
+{% else %}
+    <section class="info-panel">
+        <p>No feedback submitted yet. Complete an event first, then rate it from the success page.</p>
+    </section>
+{% endif %}
+{% endblock %}

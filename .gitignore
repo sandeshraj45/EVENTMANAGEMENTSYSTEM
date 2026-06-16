@@ -1,0 +1,40 @@
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage
+htmlcov/
+.coverage
+.pytest_cache/
+
+# Environment variables
+.env
+.env.*
+
+# Flask instance folder
+instance/
+
+# Uploaded files
+uploads/
+
+# Editor/OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/

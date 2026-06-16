@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Register - EventHub{% endblock %}
+{% block main_class %}auth-center{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h2>Signup (User Only)</h2>
+    <p>Admin account is fixed and separate. Only users can register here.</p>
+    <form method="POST">
+        <label>Full Name</label>
+        <input type="text" name="full_name" placeholder="Full name" required>
+
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Password" required>
+
+        <label>Phone</label>
+        <input type="text" name="phone" placeholder="Phone number">
+
+        <button class="btn" type="submit">Register</button>
+    </form>
+</section>
+{% endblock %}

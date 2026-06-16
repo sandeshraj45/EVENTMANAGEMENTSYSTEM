@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Success - EventHub{% endblock %}
+{% block content %}
+<section class="success-card">
+    <div class="success-icon">✓</div>
+    <h2>Success!</h2>
+    <p class="success-message">{{ data['message'] }}</p>
+
+    <ul class="success-details">
+        {% for item in data['details'] %}
+            <li>{{ item }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if data['action'] == 'ticket' %}
+        <p class="success-note">Your ticket booking has been saved in MySQL table: ticket_orders.</p>
+    {% elif data['action'] == 'participation' %}
+        <p class="success-note">Your registration has been saved in MySQL table: participations.</p>
+    {% else %}
+        <p class="success-note">Your join request has been saved in MySQL table: joins.</p>
+    {% endif %}
+
+    {% if user and data.get('event_id') %}
+        <a class="btn" href="{{ url_for('event_feedback', event_id=data['event_id']) }}">Rate & Give Feedback</a>
+    {% endif %}
+    <a class="btn btn-light" href="{{ url_for('home') }}">Back to Home</a>
+</section>
+{% endblock %}

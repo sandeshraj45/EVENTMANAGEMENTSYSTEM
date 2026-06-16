@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Login - EventHub{% endblock %}
+{% block main_class %}auth-center{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h2>Login</h2>
+    <p>User and Admin use the same login page. Admin is stored in a separate <strong>admins</strong> table (only one admin allowed).</p>
+    <form method="POST">
+        <label>Email</label>
+        <input type="email" name="email" placeholder="Enter email" required>
+
+        <label>Password</label>
+        <input type="password" name="password" placeholder="Enter password" required>
+
+        <button class="btn" type="submit">Login</button>
+    </form>
+    <a class="btn btn-light" href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Edit Record - EventHub{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h2>Edit {{ table_name }} Record #{{ record['id'] }}</h2>
+
+    {% if table_name == 'users' %}
+        <form method="POST">
+            <label>Full Name</label>
+            <input type="text" name="full_name" value="{{ record['full_name'] }}" required>
+
+            <label>Email</label>
+            <input type="email" name="email" value="{{ record['email'] }}" required>
+
+            <label>Password</label>
+            <input type="text" name="password" value="{{ record['password'] }}" required>
+
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ record['phone'] or '' }}">
+
+            <button class="btn" type="submit">Update User</button>
+        </form>
+    {% elif table_name == 'events' %}
+        <form method="POST" id="eventForm">
+            <label>Title</label>
+            <input type="text" name="title" value="{{ record['title'] }}" required>
+
+            <label>Category</label>
+            <select name="category" id="categorySelect" required>
+                {% for category in categories %}
+                    <option value="{{ category }}" {% if record['category'] == category %}selected{% endif %}>{{ category|title }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Description</label>
+            <textarea name="description" rows="4" required>{{ record['description'] }}</textarea>
+
+            <label>Date</label>
+            <input type="date" name="event_date" value="{{ record['event_date'] }}" required>
+
+            <label>Time</label>
+            <input type="text" name="event_time" value="{{ record['event_time'] }}" required>
+
+            <label>Venue</label>
+            <input type="text" name="venue" value="{{ record['venue'] }}" required>
+
+            <label>City</label>
+            <select name="city" required>
+                {% for c in ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Multan'] %}
+                    <option value="{{ c }}" {% if record['city'] == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+            </select>
+
+            <div id="ticketPriceFields">
+                <label>Girls Ticket Price</label>
+                <input type="number" name="price_girls" min="0" step="0.01" value="{{ record['price_girls'] or 30000 }}">
+
+                <label>VIP Ticket Price</label>
+                <input type="number" name="price_vip" min="0" step="0.01" value="{{ record['price_vip'] or 5000 }}">
+
+                <label>General Ticket Price</label>
+                <input type="number" name="price_general" min="0" step="0.01" value="{{ record['price_general'] or 2500 }}">
+            </div>
+
+            <div id="registrationPriceField">
+                <label>Registration Fee</label>
+                <input type="number" name="price" min="0" step="0.01" value="{{ record['price'] }}">
+            </div>
+
+            <button class="btn" type="submit">Update Event</button>
+        </form>
+    {% endif %}
+
+    <a class="btn btn-light" href="{{ url_for('admin_database') }}">Back to Database</a>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if table_name == 'events' %}
+<script>
+function togglePriceFields() {
+    var category = document.getElementById("categorySelect").value;
+    var ticketFields = document.getElementById("ticketPriceFields");
+    var regField = document.getElementById("registrationPriceField");
+    if (category === "concert" || category === "qawali") {
+        ticketFields.style.display = "grid";
+        regField.style.display = "none";
+    } else {
+        ticketFields.style.display = "none";
+        regField.style.display = "grid";
+    }
+}
+document.getElementById("categorySelect").addEventListener("change", togglePriceFields);
+togglePriceFields();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Event Details - EventHub{% endblock %}
+{% block content %}
+<section class="detail-card">
+    <span class="chip">{{ event['category']|title }}</span>
+    <h2>{{ event['title'] }}</h2>
+    <p>{{ event['description'] }}</p>
+    {% set category = event['category']|lower %}
+    {% if category == 'concert' %}
+        {% set detail_image = 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1200&q=80' %}
+    {% elif category == 'qawali' %}
+        {% set detail_image = 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80' %}
+    {% elif category == 'hackathon' or category == 'competition' %}
+        {% set detail_image = 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80' %}
+    {% elif category == 'workshop' %}
+        {% set detail_image = 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80' %}
+    {% else %}
+        {% set detail_image = 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=1200&q=80' %}
+    {% endif %}
+    <img src="{{ detail_image }}" alt="{{ event['category'] }} cover" class="detail-cover-image">
+    <ul>
+        <li><strong>Date:</strong> {{ event['event_date'] }}</li>
+        <li><strong>Time:</strong> {{ event['event_time'] }}</li>
+        <li><strong>Venue:</strong> {{ event['venue'] }}</li>
+        {% if category not in ['concert', 'qawali'] %}
+            <li><strong>Registration Fee:</strong> Rs. {{ event['price'] }}</li>
+        {% endif %}
+    </ul>
+
+    {% if category in ['concert', 'qawali'] %}
+        <h3>Buy Tickets Form</h3>
+        <form method="POST">
+            <label>Buyer Name</label>
+            <input type="text" name="buyer_name" required>
+
+            <label>Buyer Email</label>
+            <input type="email" name="buyer_email" required>
+
+            <label>Phone</label>
+            <input type="text" name="buyer_phone" required>
+
+            <label>Ticket Type</label>
+            <select name="ticket_type" required>
+                <option value="girls">Girls - Rs. {{ ticket_prices['girls'] }}</option>
+                <option value="vip">VIP - Rs. {{ ticket_prices['vip'] }}</option>
+                <option value="general">General - Rs. {{ ticket_prices['general'] }}</option>
+            </select>
+
+            <label>Quantity</label>
+            <input type="number" name="quantity" min="1" value="1" required>
+
+            <button class="btn" type="submit">Buy Ticket</button>
+        </form>
+    {% elif category in ['hackathon', 'competition'] %}
+        <h3>Registration Form</h3>
+        <p><strong>Members Rule:</strong> Minimum 1 and Maximum 3 members allowed.</p>
+        <form method="POST">
+            <label>Participant Name</label>
+            <input type="text" name="participant_name" required>
+
+            <label>Participant Email</label>
+            <input type="email" name="participant_email" required>
+
+            <label>Team Name</label>
+            <input type="text" name="team_name" placeholder="Optional">
+
+            <label>Total Members</label>
+            <input type="number" name="skill_level" min="1" max="3" placeholder="Enter team members (1 to 3)" required>
+
+            <label>Message</label>
+            <textarea name="note" rows="3" placeholder="Any note"></textarea>
+
+            <button class="btn" type="submit">Participate</button>
+        </form>
+    {% else %}
+        <h3>Short Join Form</h3>
+        <form method="POST">
+            <label>Full Name</label>
+            <input type="text" name="attendee_name" required>
+
+            <label>Email</label>
+            <input type="email" name="attendee_email" required>
+
+            <button class="btn" type="submit">Join Now</button>
+        </form>
+    {% endif %}
+</section>
+
+<section class="info-panel">
+    <h3>User Ratings & Feedback</h3>
+    {% if feedback_for_event %}
+        {% for review in feedback_for_event %}
+            <p><strong>{{ review['user_name'] }}</strong> — {{ review['rating'] }}/5<br>{{ review['feedback'] }}</p>
+        {% endfor %}
+    {% else %}
+        <p>No feedback yet for this event.</p>
+    {% endif %}
+    {% if user %}
+        <a class="btn" href="{{ url_for('event_feedback', event_id=event['id']) }}">Give Rating & Feedback</a>
+    {% endif %}
+</section>
+{% endblock %}

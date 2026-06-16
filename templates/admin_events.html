@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Admin Events - EventHub{% endblock %}
+{% block content %}
+<section class="hero small-hero">
+    <h2>Admin Event Panel</h2>
+    <p>Create, update, edit aur delete sab events yahan se manage karein.</p>
+    <a class="btn" href="{{ url_for('create_event') }}">+ Add New Event</a>
+    <a class="btn btn-light" href="{{ url_for('admin_database') }}">View Database Tables</a>
+</section>
+
+<section class="info-panel">
+    <h3>Total Revenue (SQL Aggregate Functions: SUM, GROUP BY)</h3>
+    <p><strong>Grand Total Revenue:</strong> Rs. {{ revenue.overall|int }}</p>
+    <ul>
+        <li>Ticket Revenue (Concert / Qawali): Rs. {{ revenue.ticket_total|int }}</li>
+        <li>Participation Revenue (Hackathon / Competition): Rs. {{ revenue.participation_total|int }}</li>
+        <li>Join Revenue (Workshop / Seminar): Rs. {{ revenue.join_total|int }}</li>
+    </ul>
+
+    <h4>Ticket Revenue — Concert &amp; Qawali Events</h4>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>City</th>
+                    <th>Ticket Orders</th>
+                    <th>Revenue (SUM)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in revenue.ticket_revenue_rows %}
+                    <tr>
+                        <td>{{ row['title'] }}</td>
+                        <td>{{ row['category']|title }}</td>
+                        <td>{{ row['city'] }}</td>
+                        <td>{{ row['order_count'] }}</td>
+                        <td><strong>Rs. {{ row['revenue']|int }}</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No concert or qawali events yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h4>Participation Revenue — Hackathon &amp; Competition Events</h4>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>City</th>
+                    <th>Unit Price</th>
+                    <th>Participants</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in revenue.participation_revenue_rows %}
+                    <tr>
+                        <td>{{ row['title'] }}</td>
+                        <td>{{ row['category']|title }}</td>
+                        <td>{{ row['city'] }}</td>
+                        <td>Rs. {{ row['unit_price']|int }}</td>
+                        <td>{{ row['participant_count'] }}</td>
+                        <td><strong>Rs. {{ row['revenue']|int }}</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">No hackathon or competition events yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h4>Join Revenue — Workshop &amp; Seminar Events</h4>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>City</th>
+                    <th>Unit Price</th>
+                    <th>Joins</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in revenue.join_revenue_rows %}
+                    <tr>
+                        <td>{{ row['title'] }}</td>
+                        <td>{{ row['category']|title }}</td>
+                        <td>{{ row['city'] }}</td>
+                        <td>Rs. {{ row['unit_price']|int }}</td>
+                        <td>{{ row['join_count'] }}</td>
+                        <td><strong>Rs. {{ row['revenue']|int }}</strong></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">No workshop or seminar events yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="info-panel">
+    <h3>Event Ratings & Feedback (SQL AVG, COUNT)</h3>
+    {% if feedback_summary %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Average Rating</th>
+                        <th>Total Reviews</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in feedback_summary %}
+                        <tr>
+                            <td>{{ row['title'] }}</td>
+                            <td>{{ '%.1f'|format(row['avg_rating']) }}/5</td>
+                            <td>{{ row['total_reviews'] }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>No feedback submitted yet.</p>
+    {% endif %}
+
+    {% if all_feedback %}
+        <h4>All User Feedback</h4>
+        {% for row in all_feedback %}
+            <p><strong>{{ row['user_name'] }}</strong> on <strong>{{ row['event_title'] }}</strong> — {{ row['rating'] }}/5<br>{{ row['feedback'] }}</p>
+        {% endfor %}
+    {% endif %}
+</section>
+
+<h3 class="section-title">All Events</h3>
+<section class="grid">
+    {% for event in events %}
+        <article class="card">
+            <span class="chip">{{ event['category']|title }}</span>
+            <h4>{{ event['title'] }}</h4>
+            <p>{{ event['description'] }}</p>
+            <ul>
+                <li><strong>City:</strong> {{ event['city'] }}</li>
+                <li><strong>Date:</strong> {{ event['event_date'] }}</li>
+                <li><strong>Time:</strong> {{ event['event_time'] }}</li>
+                <li><strong>Venue:</strong> {{ event['venue'] }}</li>
+                {% if event['category'] in ['concert', 'qawali'] %}
+                    {% set prices = get_event_ticket_prices(event) %}
+                    <li><strong>Tickets:</strong> Girls Rs. {{ prices['girls']|int }} | VIP Rs. {{ prices['vip']|int }} | General Rs. {{ prices['general']|int }}</li>
+                {% else %}
+                    <li><strong>Price:</strong> Rs. {{ event['price'] }}</li>
+                {% endif %}
+            </ul>
+            <div class="admin-actions">
+                <a class="btn" href="{{ url_for('edit_event', event_id=event['id']) }}">Edit</a>
+                <form method="POST" action="{{ url_for('delete_event', event_id=event['id']) }}" onsubmit="return confirm('Delete this event?');">
+                    <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </div>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

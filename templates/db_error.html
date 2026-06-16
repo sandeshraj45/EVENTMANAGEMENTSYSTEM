@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Database Error - EventHub{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h2>MySQL Connection Error</h2>
+    <p class="flash error">{{ message }}</p>
+
+    <h3>Fix Steps</h3>
+    <ol>
+        <li>MySQL Workbench kholo aur dekho login karte waqt kaun sa password use hota hai.</li>
+        <li><code>config.py</code> me password set karo:
+            <pre>MYSQL_PASSWORD = "apna_password"</pre>
+        </li>
+        <li>Ya <code>config_local.py</code> file banao:
+            <pre>LOCAL_MYSQL_PASSWORD = "apna_password"</pre>
+        </li>
+        <li>MySQL Server running hona chahiye.</li>
+        <li>Phir app dubara run karo: <code>python app.py</code></li>
+    </ol>
+
+    <p><strong>Current settings:</strong> user={{ config.MYSQL_USER }}, host={{ config.MYSQL_HOST }}, database={{ config.MYSQL_DB }}</p>
+</section>
+{% endblock %}

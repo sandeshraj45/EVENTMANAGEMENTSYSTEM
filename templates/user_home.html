@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}User Home - EventHub{% endblock %}
+{% block content %}
+<section class="hero small-hero">
+    <h2>Welcome, {{ user['full_name'] }}</h2>
+    <p>Yahan se aap tickets buy, participate aur join forms submit kar sakte ho.</p>
+</section>
+
+<h3 class="section-title">Available Events</h3>
+<section class="grid">
+    {% for event in events %}
+        <article class="card">
+            <span class="chip">{{ event['category']|title }}</span>
+            <h4>{{ event['title'] }}</h4>
+            <p>{{ event['description'] }}</p>
+            <ul>
+                <li><strong>Date:</strong> {{ event['event_date'] }}</li>
+                <li><strong>Time:</strong> {{ event['event_time'] }}</li>
+                <li><strong>Venue:</strong> {{ event['venue'] }}</li>
+                <li><strong>Price:</strong> Rs. {{ event['price'] }}</li>
+            </ul>
+            <a class="btn" href="{{ url_for('event_detail', event_id=event['id']) }}">View & Continue</a>
+        </article>
+    {% endfor %}
+</section>
+{% endblock %}

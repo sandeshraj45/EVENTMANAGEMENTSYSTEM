@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{% if event %}Edit Event{% else %}Create Event{% endif %} - EventHub{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h2>{% if event %}Edit Event{% else %}Create Event{% endif %}</h2>
+    <form method="POST" id="eventForm">
+        <label>Title</label>
+        <input type="text" name="title" value="{{ event['title'] if event else '' }}" required>
+
+        <label>Category</label>
+        <select name="category" id="categorySelect" required>
+            {% for category in categories %}
+                <option value="{{ category }}" {% if event and event['category'] == category %}selected{% endif %}>{{ category|title }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Description</label>
+        <textarea name="description" rows="4" required>{{ event['description'] if event else '' }}</textarea>
+
+        <label>Date</label>
+        <input type="date" name="event_date" value="{{ event['event_date'] if event else '' }}" required>
+
+        <label>Time</label>
+        <input type="text" name="event_time" placeholder="07:30 PM" value="{{ event['event_time'] if event else '' }}" required>
+
+        <label>Venue</label>
+        <input type="text" name="venue" value="{{ event['venue'] if event else '' }}" required>
+
+        <label>City</label>
+        <select name="city" required>
+            {% for c in ['Karachi', 'Lahore', 'Islamabad', 'Rawalpindi', 'Multan'] %}
+                <option value="{{ c }}" {% if event and event['city'] == c %}selected{% elif not event and c == 'Lahore' %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <div id="ticketPriceFields">
+            <label>Girls Ticket Price</label>
+            <input type="number" name="price_girls" min="0" step="0.01" value="{{ event['price_girls'] if event and event['price_girls'] is not none else '30000' }}">
+
+            <label>VIP Ticket Price</label>
+            <input type="number" name="price_vip" min="0" step="0.01" value="{{ event['price_vip'] if event and event['price_vip'] is not none else '5000' }}">
+
+            <label>General Ticket Price</label>
+            <input type="number" name="price_general" min="0" step="0.01" value="{{ event['price_general'] if event and event['price_general'] is not none else '2500' }}">
+        </div>
+
+        <div id="registrationPriceField">
+            <label>Registration Fee</label>
+            <input type="number" name="price" min="0" step="0.01" value="{{ event['price'] if event else '0' }}">
+        </div>
+
+        <button class="btn" type="submit">{% if event %}Update Event{% else %}Create Event{% endif %}</button>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePriceFields() {
+    var category = document.getElementById("categorySelect").value;
+    var ticketFields = document.getElementById("ticketPriceFields");
+    var regField = document.getElementById("registrationPriceField");
+    if (category === "concert" || category === "qawali") {
+        ticketFields.style.display = "grid";
+        regField.style.display = "none";
+    } else {
+        ticketFields.style.display = "none";
+        regField.style.display = "grid";
+    }
+}
+document.getElementById("categorySelect").addEventListener("change", togglePriceFields);
+togglePriceFields();
+</script>
+{% endblock %}
